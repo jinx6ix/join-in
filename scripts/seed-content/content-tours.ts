@@ -1,0 +1,103 @@
+const P = (...x: string[]) => x
+
+export const JOIN_TOURS = [
+  {
+    title: 'Masai Mara Join Tour', slug: 'masai-mara-join-in-safari-3-days', destination: 'masai-mara-safari', days: 3, nights: 2, price: 720, featured: true,
+    start: 'Nairobi', end: 'Nairobi', transport: '4x4 safari vehicle with pop-up roof', accommodation: 'Camp or lodge, shared twin rooms', groupMin: 2, groupMax: 7, single: 120,
+    short: 'Three days in the Masai Mara on a shared group safari. Split the cost, meet other travellers and enjoy daily game drives with a local guide.',
+    answer: 'The Masai Mara Join Tour is a 3-day group safari from Nairobi, from $720 per person. You share the vehicle and guide with other travellers and pay a 30% deposit to book.',
+    focus: 'Masai Mara join in safari', keywords: ['Masai Mara 3 day safari', 'join in safari Kenya', 'group safari Masai Mara', 'shared safari Nairobi', 'solo traveller safari Kenya'],
+    metaTitle: 'Masai Mara Join-in Safari, 3 Days from $720', metaDesc: 'Join a 3-day group safari to the Masai Mara from Nairobi. Share the cost, meet travellers and pay only 30% to book. See dates and book online.',
+    bestFor: 'Solo travellers and friends who want the Mara at a shared price.',
+    description: P('This 3-day join-in safari takes you from Nairobi to the Masai Mara, Kenya’s most famous wildlife reserve. You travel with a small group, share the safari vehicle and guide, and spend two full days looking for lions, elephants, giraffes, zebras and more.', 'Because the costs are shared, the price per person is lower than a private safari. A local driver-guide handles the driving and the wildlife spotting, so you can focus on the animals and the views.', 'Join-in tours leave on fixed dates. Choose a departure below, add your travellers and pay a 30% deposit online or by card. You pay the rest when you arrive.'),
+    itinerary: [
+      { d: 1, t: 'Nairobi to the Masai Mara', x: 'Leave Nairobi in the morning and drive to the Mara, with a stop for views of the Great Rift Valley. Check in, then head out on an afternoon game drive.', meals: 'Lunch, dinner' },
+      { d: 2, t: 'Full day of game drives', x: 'Set out early when the animals are most active. Spend the day exploring the reserve, with a picnic lunch in the bush and time to look for big cats.', meals: 'Breakfast, lunch, dinner' },
+      { d: 3, t: 'Sunrise drive and return to Nairobi', x: 'Enjoy a final morning game drive, then drive back to Nairobi, arriving in the late afternoon.', meals: 'Breakfast, lunch' },
+    ],
+    includes: ['Nairobi pick-up and drop-off', 'Shared 4x4 safari vehicle with pop-up roof', 'Professional driver-guide', 'Accommodation as listed', 'Meals as listed', 'Park entry fees', 'Bottled drinking water on game drives'],
+    excludes: ['International flights', 'Visas', 'Travel insurance', 'Tips and gratuities', 'Drinks and personal items'],
+    faqs: [
+      ['How many people share the vehicle?', 'The vehicle is shared by a small group of up to 7 travellers, so everyone gets a window seat.'],
+      ['Can I join the Masai Mara safari alone?', 'Yes. Solo travellers are welcome and are placed with the group on the next departure.'],
+      ['What time does the tour leave Nairobi?', 'We usually leave early in the morning. We confirm the exact pick-up time and place after you book.'],
+    ],
+    highlights: [{ text: 'Shared vehicle, shared cost', icon: 'wallet' }, { text: 'Local expert guide', icon: 'shieldCheck' }, { text: 'Fixed departure dates', icon: 'checkCircle' }, { text: 'Pay 30% to book', icon: 'star' }],
+  },
+  {
+    title: 'Lake Nakuru Join Tour', slug: 'lake-nakuru-join-in-safari-2-days', destination: 'lake-nakuru-safari', days: 2, nights: 1, price: 499, featured: true,
+    start: 'Nairobi', end: 'Nairobi', transport: '4x4 safari vehicle with pop-up roof', accommodation: 'Lodge or camp, shared twin rooms', groupMin: 2, groupMax: 7, single: 70,
+    short: 'A quick two-day group safari to Lake Nakuru. See rhinos, giraffes and birdlife, share the cost and be back in Nairobi in time.',
+    answer: 'The Lake Nakuru Join Tour is a 2-day group safari from Nairobi, from $499 per person. It is a short, affordable trip with game drives for rhinos, giraffes and birds.',
+    focus: 'Lake Nakuru join in tour', keywords: ['2 day safari Kenya', 'Lake Nakuru safari from Nairobi', 'short group safari Kenya', 'cheap safari Nairobi'],
+    metaTitle: 'Lake Nakuru Join-in Safari, 2 Days from $499', metaDesc: 'A 2-day join-in safari to Lake Nakuru from Nairobi. Spot rhinos, giraffes and birds, share the cost and pay just 30% to book online.',
+    bestFor: 'Travellers with limited time or a tight budget.',
+    description: P('This 2-day join-in safari is the easiest way to see Kenyan wildlife on a short trip. You travel from Nairobi to Lake Nakuru National Park, a scenic Rift Valley park known for birdlife, rhinos and giraffes.', 'You share the vehicle and guide with other travellers, which keeps the price low. The park is compact, so you spend more time watching wildlife and less time driving.', 'Choose a departure date below and pay a 30% deposit to secure your seat. Pay the balance on arrival.'),
+    itinerary: [
+      { d: 1, t: 'Nairobi to Lake Nakuru', x: 'Drive from Nairobi to Lake Nakuru National Park, stopping for Rift Valley views. Enjoy a game drive around the lake in the afternoon.', meals: 'Lunch, dinner' },
+      { d: 2, t: 'Morning game drive and return', x: 'Take an early game drive to look for rhinos, buffalo and leopards, then return to Nairobi in the afternoon.', meals: 'Breakfast, lunch' },
+    ],
+    includes: ['Nairobi pick-up and drop-off', 'Shared 4x4 safari vehicle with pop-up roof', 'Professional driver-guide', 'One night accommodation', 'Meals as listed', 'Park entry fees'],
+    excludes: ['International flights', 'Visas', 'Travel insurance', 'Tips and gratuities', 'Drinks and personal items'],
+    faqs: [
+      ['Is two days enough for Lake Nakuru?', 'Yes. The park is compact, so two days gives you plenty of time for game drives and birdwatching.'],
+      ['Will I see flamingos?', 'Flamingo numbers change through the year, so we cannot promise them. The park has many other birds and animals to see.'],
+      ['Can I extend the trip?', 'Yes. Contact us and we can add another park or a night, or suggest a longer tour.'],
+    ],
+    highlights: [{ text: 'Perfect short safari', icon: 'checkCircle' }, { text: 'Rhinos, giraffes and birds', icon: 'star' }, { text: 'Lowest-priced join tour', icon: 'wallet' }, { text: 'Safe and reliable', icon: 'shieldCheck' }],
+  },
+]
+
+export const BUDGET_TOURS = [
+  {
+    title: 'Kenya Budget Safari', slug: 'kenya-budget-safari-4-days', destination: 'masai-mara-safari', days: 4, nights: 3, price: 850, featured: true,
+    start: 'Nairobi', end: 'Nairobi', transport: '4x4 safari vehicle or safari van with pop-up roof', accommodation: 'Budget lodges and tented camps', groupMin: 1, groupMax: 8, single: 150, child: 700,
+    group: [{ minTravellers: 2, pricePerPerson: 850 }, { minTravellers: 4, pricePerPerson: 790 }, { minTravellers: 6, pricePerPerson: 750 }],
+    short: 'A four-day Kenya budget safari with simple, comfortable accommodation, daily game drives and a local guide. Choose your own dates.',
+    answer: 'The Kenya Budget Safari is a 4-day safari from Nairobi, from $850 per person. You choose your own travel date, and the price per person drops as your group grows.',
+    focus: 'budget safari Kenya', keywords: ['cheap safari Kenya', '4 day budget safari Kenya', 'affordable Kenya safari', 'budget Masai Mara safari', 'low cost safari Nairobi'],
+    metaTitle: 'Kenya Budget Safari, 4 Days from $850 Per Person', metaDesc: 'Book a 4-day budget safari in Kenya from $850. Pick your own dates, enjoy daily game drives and pay only 30% to secure your trip.',
+    bestFor: 'Couples, families and small groups who want a flexible, low-cost safari.',
+    description: P('This 4-day budget safari shows you the best of Kenya without the high price. You stay in simple, clean accommodation, travel in a safari vehicle with a pop-up roof and spend your days on game drives with a local guide.', 'Unlike a join-in tour, you choose the start date. The more travellers in your group, the lower the price per person.', 'Add your group size and date below, pay a 30% deposit to secure your trip and pay the balance on arrival.'),
+    itinerary: [
+      { d: 1, t: 'Nairobi to the Masai Mara', x: 'Drive from Nairobi to the Masai Mara with a stop for Rift Valley views. Settle in and enjoy an afternoon game drive.', meals: 'Lunch, dinner' },
+      { d: 2, t: 'Masai Mara game drives', x: 'Spend the full day on game drives, looking for lions, elephants, zebras and giraffes, with a picnic lunch in the reserve.', meals: 'Breakfast, lunch, dinner' },
+      { d: 3, t: 'More Mara, then Nairobi route', x: 'Take a final morning game drive, then begin the journey back towards Nairobi with an overnight stop on the way.', meals: 'Breakfast, lunch, dinner' },
+      { d: 4, t: 'Return to Nairobi', x: 'Enjoy a relaxed morning and drive to Nairobi, arriving in the afternoon for your onward travel.', meals: 'Breakfast' },
+    ],
+    includes: ['Nairobi pick-up and drop-off', 'Safari vehicle with pop-up roof', 'Professional driver-guide', 'Budget accommodation as listed', 'Meals as listed', 'Park entry fees', 'Bottled drinking water'],
+    excludes: ['International flights', 'Visas', 'Travel insurance', 'Tips and gratuities', 'Drinks and personal items'],
+    extras: ['Hot air balloon ride', 'Maasai village visit', 'Upgrade to a mid-range lodge'],
+    faqs: [
+      ['Can I choose my own start date?', 'Yes. Budget safaris run on the date you choose, as long as it is at least three days from today.'],
+      ['How does group pricing work?', 'The price per person goes down as the group grows. The booking form shows the exact price for your group size.'],
+      ['What is the accommodation like?', 'Simple, clean budget lodges and tented camps with comfortable beds and hot meals.'],
+    ],
+    highlights: [{ text: 'Choose your own dates', icon: 'checkCircle' }, { text: 'Lower price for bigger groups', icon: 'wallet' }, { text: 'Local expert guide', icon: 'shieldCheck' }, { text: 'Pay 30% to book', icon: 'star' }],
+  },
+  {
+    title: 'Amboseli Budget Tour', slug: 'amboseli-budget-safari-3-days', destination: 'amboseli-safari', days: 3, nights: 2, price: 699, featured: true,
+    start: 'Nairobi', end: 'Nairobi', transport: '4x4 safari vehicle with pop-up roof', accommodation: 'Budget lodge or tented camp', groupMin: 1, groupMax: 8, single: 110, child: 580,
+    group: [{ minTravellers: 2, pricePerPerson: 699 }, { minTravellers: 4, pricePerPerson: 650 }],
+    short: 'Three days in Amboseli with elephants and Mount Kilimanjaro views, on a flexible budget safari with your choice of dates.',
+    answer: 'The Amboseli Budget Tour is a 3-day safari from Nairobi, from $699 per person. You see elephants with Mount Kilimanjaro behind them, and you pick the date that suits you.',
+    focus: 'Amboseli budget safari', keywords: ['3 day Amboseli safari', 'Amboseli Kilimanjaro tour', 'cheap Amboseli tour', 'budget safari Amboseli Kenya'],
+    metaTitle: 'Amboseli Budget Safari, 3 Days from $699', metaDesc: 'See elephants and Mount Kilimanjaro on a 3-day Amboseli budget safari from Nairobi. Choose your dates and pay only 30% to book online.',
+    bestFor: 'Photographers and families who want elephants and mountain views.',
+    description: P('This 3-day budget safari takes you to Amboseli National Park, famous for large elephant herds and views of Mount Kilimanjaro. You travel in a safari vehicle with a pop-up roof, so you can stand and take photos.', 'You choose your travel date. The price per person is lower for bigger groups, and the whole trip stays affordable.', 'Pick your date below, pay a 30% deposit to secure your trip and pay the balance on arrival.'),
+    itinerary: [
+      { d: 1, t: 'Nairobi to Amboseli', x: 'Drive from Nairobi to Amboseli National Park. Check in, then enjoy an afternoon game drive across the plains.', meals: 'Lunch, dinner' },
+      { d: 2, t: 'Full day in Amboseli', x: 'Start early for the best light on Mount Kilimanjaro. Spend the day watching elephants, buffalo, zebras and birds.', meals: 'Breakfast, lunch, dinner' },
+      { d: 3, t: 'Morning drive and return', x: 'Take a final morning game drive, then return to Nairobi in the afternoon.', meals: 'Breakfast, lunch' },
+    ],
+    includes: ['Nairobi pick-up and drop-off', 'Safari vehicle with pop-up roof', 'Professional driver-guide', 'Accommodation as listed', 'Meals as listed', 'Park entry fees', 'Bottled drinking water'],
+    excludes: ['International flights', 'Visas', 'Travel insurance', 'Tips and gratuities', 'Drinks and personal items'],
+    extras: ['Maasai village visit', 'Upgrade to a mid-range lodge'],
+    faqs: [
+      ['Will I definitely see Mount Kilimanjaro?', 'The mountain is often hidden by cloud in the day. Early mornings and the drier months give the best chance of a clear view.'],
+      ['Is Amboseli good for families?', 'Yes. The flat, open landscape makes wildlife easy to see, and children are welcome.'],
+      ['How far is Amboseli from Nairobi?', 'The drive takes several hours. We plan the route and stops so the journey is comfortable.'],
+    ],
+    highlights: [{ text: 'Elephants and Kilimanjaro', icon: 'star' }, { text: 'Choose your own dates', icon: 'checkCircle' }, { text: 'Great value for groups', icon: 'wallet' }, { text: 'Safe and reliable', icon: 'shieldCheck' }],
+  },
+]

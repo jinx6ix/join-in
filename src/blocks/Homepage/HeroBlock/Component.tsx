@@ -1,0 +1,170 @@
+import Link from 'next/link'
+import React from 'react'
+import { ArrowRight, Search, MapPin, CalendarDays, Users } from 'lucide-react'
+
+import { CmsIcon } from '@/components/cms/CmsIcon'
+import { CmsImage } from '@/components/cms/CmsImage'
+import { getPayloadServer } from '@/utilities/payloadServer'
+
+const dedupeBySlug = (docs: any[]) => Array.from(new Map(docs.map((d) => [d.slug, d])).values())
+
+async function getDestinationOptions() {
+  try {
+    const payload = await getPayloadServer()
+    const res = await payload.find({ collection: 'destinations', limit: 50, depth: 0, select: { name: true, slug: true }, sort: 'name', overrideAccess: true })
+    return dedupeBySlug(res.docs as any[]).map((d: any) => ({ name: d.name as string, slug: d.slug as string }))
+  } catch {
+    return []
+  }
+}
+
+/**
+ * Hero + overlapping search bar, laid out like the approved design:
+ * orange pill, black H1 with an orange second line, answer paragraph, three icon perks,
+ * two CTAs, a dark review badge and the white search card straddling the hero edge.
+ * All copy and images come from the CMS block; the search form is a plain GET form (works without JS).
+ */
+export const HeroBlock: React.FC<any> = async ({
+  eyebrow,
+  headline,
+  headlineHighlight,
+  supportingText,
+  backgroundImage,
+  mobileImage,
+  imageAlt,
+  cta1Label,
+  cta1Url,
+  cta2Label,
+  cta2Url,
+  perks,
+  reviewBadge,
+  search,
+  published,
+}) => {
+  if (published === false) return null
+  const destinations = await getDestinationOptions()
+  const s = search || {}
+
+  return (
+    <>
+      <section aria-labelledby="hero-h1" className="relative isolate overflow-hidden bg-[#cfe3f2]">
+        {mobileImage && (
+          <CmsImage media={mobileImage} alt={imageAlt || ''} priority sizes="100vw" className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_50%] md:hidden" />
+        )}
+        <CmsImage
+          media={backgroundImage}
+          alt={imageAlt || ''}
+          priority
+          sizes="100vw"
+          className={`absolute inset-0 -z-20 h-full w-full object-cover object-[78%_45%] ${mobileImage ? 'hidden md:block' : ''}`}
+        />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-white/90 via-white/60 to-white/5 md:via-white/30" />
+
+        <div className="container relative mx-auto px-4 pb-28 pt-10 md:pb-32 md:pt-14">
+          <div className="max-w-2xl">
+            {eyebrow && (
+              <p className="mb-4 inline-block rounded-full bg-join-orange px-4 py-1.5 text-sm font-semibold text-join-ink">{eyebrow}</p>
+            )}
+            <h1 id="hero-h1" className="font-heading text-4xl font-extrabold leading-[1.05] tracking-tight text-join-ink sm:text-5xl lg:text-6xl">
+              {headline}
+              {headlineHighlight && <span className="mt-1 block text-[#C95F00]">{headlineHighlight}</span>}
+            </h1>
+            <p id="page-answer" data-speakable className="mt-5 max-w-xl text-lg font-medium leading-relaxed text-join-ink">
+              {supportingText}
+            </p>
+
+            {perks?.length > 0 && (
+              <ul className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
+                {perks.map((p: any, i: number) => (
+                  <li key={i} className="flex items-center gap-3">
+                    <CmsIcon name={p.icon} className="h-7 w-7 shrink-0 text-join-ink" />
+                    <span className="text-sm font-semibold leading-tight text-join-ink">
+                      {p.title}
+                      {p.subtitle && <span className="block">{p.subtitle}</span>}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            )}
+
+            <div className="mt-7 flex flex-wrap gap-3">
+              {cta1Label && cta1Url && (
+                <Link href={cta1Url} className="inline-flex items-center gap-2 rounded-xl border-2 border-join-orange bg-join-orange px-6 py-3 text-base font-semibold text-join-ink shadow-md transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-join-blue">
+                  {cta1Label}
+                  <ArrowRight aria-hidden="true" className="h-4 w-4" />
+                </Link>
+              )}
+              {cta2Label && cta2Url && (
+                <Link href={cta2Url} className="inline-flex items-center gap-2 rounded-xl border-2 border-join-ink bg-white/70 px-6 py-3 text-base font-semibold text-join-ink transition hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-join-blue">
+                  {cta2Label}
+                </Link>
+              )}
+            </div>
+          </div>
+
+          {reviewBadge?.show !== false && reviewBadge?.rating ? (
+            <div
+              role="img"
+              aria-label={`Rated ${reviewBadge.rating} out of 5 from ${reviewBadge.count || ''} reviews`}
+              className="mt-8 flex max-w-xs items-center gap-4 rounded-2xl bg-[#19140f]/90 px-5 py-3 text-white lg:absolute lg:right-[3%] lg:top-[36%] lg:mt-0 lg:grid lg:h-44 lg:w-44 lg:max-w-none lg:place-content-center lg:rounded-full lg:text-center"
+            >
+              <span className="font-heading text-4xl font-extrabold leading-none">{Number(reviewBadge.rating).toFixed(1)}</span>
+              <span className="text-xs font-semibold leading-snug">
+                <span aria-hidden="true" className="block tracking-[0.2em] text-[#ffc247]">★★★★★</span>
+                {reviewBadge.count && <span className="block">{reviewBadge.count} Reviews</span>}
+                {reviewBadge.claim && <span className="block text-white/85">{reviewBadge.claim}</span>}
+              </span>
+            </div>
+          ) : null}
+        </div>
+      </section>
+
+      <div className="container relative z-10 mx-auto -mt-14 px-4">
+        <form
+          action={s.action || cta1Url || '/join-tours'}
+          method="get"
+          role="search"
+          aria-label="Search tours"
+          // WebMCP declarative tool: lets AI agents run a tour search through this form
+          {...({ toolname: 'searchTours', tooldescription: 'Search join-in and budget safari tours by destination, travel date and number of travellers' } as Record<string, string>)}
+          className="mx-auto grid max-w-4xl gap-2 rounded-2xl bg-white p-3 shadow-[0_12px_32px_rgba(0,0,0,0.18)] md:grid-cols-[1fr_1fr_1fr_auto] md:items-center"
+        >
+          <label className="flex items-center gap-3 rounded-xl px-3 py-2 md:border-r md:border-join-line">
+            <MapPin aria-hidden="true" className="h-6 w-6 shrink-0 text-join-orange-dark" />
+            <span className="flex-1 text-xs text-join-mute">
+              {s.destinationLabel}
+              <select name="destination" defaultValue="" {...({ toolparamdescription: 'Destination slug or empty for any destination' } as Record<string, string>)} className="block w-full bg-transparent text-sm font-semibold text-join-ink focus-visible:outline-2 focus-visible:outline-join-blue">
+                <option value="">{s.anyDestination}</option>
+                {destinations.map((d: any) => (
+                  <option key={d.slug} value={d.slug}>{d.name}</option>
+                ))}
+              </select>
+            </span>
+          </label>
+          <label className="flex items-center gap-3 rounded-xl px-3 py-2 md:border-r md:border-join-line">
+            <CalendarDays aria-hidden="true" className="h-6 w-6 shrink-0 text-join-orange-dark" />
+            <span className="flex-1 text-xs text-join-mute">
+              {s.dateLabel}
+              <input type="date" name="date" {...({ toolparamdescription: 'Preferred travel date in YYYY-MM-DD format' } as Record<string, string>)} className="block w-full bg-transparent text-sm font-semibold text-join-ink focus-visible:outline-2 focus-visible:outline-join-blue" />
+            </span>
+          </label>
+          <label className="flex items-center gap-3 rounded-xl px-3 py-2">
+            <Users aria-hidden="true" className="h-6 w-6 shrink-0 text-join-orange-dark" />
+            <span className="flex-1 text-xs text-join-mute">
+              {s.travellersLabel}
+              <select name="travellers" defaultValue="1" {...({ toolparamdescription: 'Number of travellers from 1 to 8' } as Record<string, string>)} className="block w-full bg-transparent text-sm font-semibold text-join-ink focus-visible:outline-2 focus-visible:outline-join-blue">
+                {[1, 2, 3, 4, 5, 6, 7, 8].map((n) => (
+                  <option key={n} value={n}>{n} {n === 1 ? 'Person' : 'People'}</option>
+                ))}
+              </select>
+            </span>
+          </label>
+          <button type="submit" className="inline-flex items-center justify-center gap-2 rounded-xl bg-join-orange px-7 py-3.5 text-base font-semibold text-join-ink transition hover:brightness-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-join-blue">
+            <Search aria-hidden="true" className="h-4 w-4" />
+            {s.buttonLabel}
+          </button>
+        </form>
+      </div>
+    </>
+  )
+}

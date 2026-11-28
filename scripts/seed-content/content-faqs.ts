@@ -1,0 +1,16 @@
+export type FaqSeed = { question: string; answer: string; category: 'general' | 'booking' | 'payment' | 'join-in' | 'budget' | 'destinations'; sortOrder: number; destination?: string }
+
+export const FAQS: FaqSeed[] = [
+  { category: 'join-in', sortOrder: 1, question: 'What is a join-in safari?', answer: 'A join-in safari is a group trip that leaves on a fixed date. You share the safari vehicle, guide and costs with other travellers, so each person pays less than on a private trip.' },
+  { category: 'budget', sortOrder: 2, question: 'What is a budget safari?', answer: 'A budget safari keeps the cost low with simple, clean accommodation and a shared or small-group vehicle. You still get a professional guide and real game drives.' },
+  { category: 'general', sortOrder: 3, question: 'How much does a safari in Kenya cost with JaeTravel?', answer: 'Our join-in and budget tours start from $499 for two days and from $850 for four days. Prices are per person. The price depends on the tour, group size and travel date.' },
+  { category: 'payment', sortOrder: 4, question: 'How do I pay for my safari?', answer: 'You pay a 30% deposit online or by card to confirm your booking. You pay the remaining balance when you arrive for your tour.' },
+  { category: 'payment', sortOrder: 5, question: 'Can I pay by card?', answer: 'Yes. You can pay your deposit by card on our secure payment page. We also accept mobile money where it is available.' },
+  { category: 'join-in', sortOrder: 6, question: 'Can I join a safari alone?', answer: 'Yes. Solo travellers are welcome on every join-in tour. You travel with a small group and share the vehicle, so you meet other travellers.' },
+  { category: 'booking', sortOrder: 7, question: 'How soon should I book?', answer: 'Book as early as you can. Join-in departures have a limited number of seats, and popular dates fill up first. Budget tours are more flexible.' },
+  { category: 'general', sortOrder: 8, question: 'Are your tours accessible for travellers with disabilities?', answer: 'We offer accessible options on many tours. Tell us your needs when you plan your trip and we will match you with a suitable tour and vehicle.' },
+  { category: 'booking', sortOrder: 9, question: 'Who do I contact with questions?', answer: 'Call or WhatsApp +254 726 485 228, or email join-in@jaetravel.co.ke. We reply as quickly as we can during business hours.' },
+  { category: 'destinations', sortOrder: 10, destination: 'masai-mara', question: 'When is the best time to visit the Masai Mara?', answer: 'The drier months from June to October are the most popular for game viewing. The wildebeest migration usually reaches the Mara between July and October.' },
+  { category: 'destinations', sortOrder: 11, destination: 'amboseli', question: 'Can I see Mount Kilimanjaro from Amboseli?', answer: 'Yes. Amboseli is famous for views of Mount Kilimanjaro across the plains. Early mornings and the drier months usually give the clearest views.' },
+  { category: 'destinations', sortOrder: 12, destination: 'lake-nakuru', question: 'What wildlife can I see at Lake Nakuru?', answer: 'Lake Nakuru National Park is known for its birdlife, including flamingos at times, as well as rhinos, buffalo, giraffes and many other animals.' },
+]
