@@ -7,33 +7,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
-import React, { useState } from 'react'
-
-import type { Theme } from './types'
+import React from 'react'
 
 import { useTheme } from '..'
-import { themeLocalStorageKey } from './types'
-import canUseDOM from '@/utilities/canUseDOM'
 
 export const ThemeSelector: React.FC = () => {
   const { setTheme } = useTheme()
-  const [value, setValue] = useState(() => {
-    if (!canUseDOM) return 'auto'
-    return window.localStorage.getItem(themeLocalStorageKey) ?? 'auto'
-  })
 
-  const onThemeChange = (themeToSet: Theme & 'auto') => {
-    if (themeToSet === 'auto') {
-      setTheme(null)
-      setValue('auto')
-    } else {
-      setTheme(themeToSet)
-      setValue(themeToSet)
-    }
+  const onThemeChange = () => {
+    setTheme('light')
   }
 
   return (
-    <Select onValueChange={onThemeChange} value={value}>
+    <Select onValueChange={onThemeChange} value="light">
       <SelectTrigger
         aria-label="Select a theme"
         className="w-auto bg-transparent gap-2 pl-0 md:pl-3 border-none"
@@ -41,9 +27,7 @@ export const ThemeSelector: React.FC = () => {
         <SelectValue placeholder="Theme" />
       </SelectTrigger>
       <SelectContent>
-        <SelectItem value="auto">Auto</SelectItem>
         <SelectItem value="light">Light</SelectItem>
-        <SelectItem value="dark">Dark</SelectItem>
       </SelectContent>
     </Select>
   )

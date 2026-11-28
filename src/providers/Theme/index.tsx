@@ -5,8 +5,6 @@ import React, { createContext, useCallback, use, useEffect, useState } from 'rea
 import type { Theme, ThemeContextType } from './types'
 
 import canUseDOM from '@/utilities/canUseDOM'
-import { defaultTheme, getImplicitPreference, themeLocalStorageKey } from './shared'
-import { themeIsValid } from './types'
 
 const initialContext: ThemeContextType = {
   setTheme: () => null,
@@ -16,33 +14,21 @@ const initialContext: ThemeContextType = {
 const ThemeContext = createContext(initialContext)
 
 export const ThemeProvider = ({ children }: { children: React.ReactNode }) => {
+  // Light theme only — dark mode removed. Theme is always 'light'.
   const [theme, setThemeState] = useState<Theme | undefined>(() => {
     if (!canUseDOM) return undefined
-    const preference = window.localStorage.getItem(themeLocalStorageKey)
-    if (themeIsValid(preference)) return preference
-    const implicitPreference = getImplicitPreference()
-    return (
-      implicitPreference ??
-      (document.documentElement.getAttribute('data-theme') as Theme) ??
-      defaultTheme
-    )
+    return 'light'
   })
 
   const setTheme = useCallback((themeToSet: Theme | null) => {
-    if (themeToSet === null) {
-      window.localStorage.removeItem(themeLocalStorageKey)
-      const implicitPreference = getImplicitPreference()
-      document.documentElement.setAttribute('data-theme', implicitPreference || '')
-      if (implicitPreference) setThemeState(implicitPreference)
-    } else {
-      setThemeState(themeToSet)
-      window.localStorage.setItem(themeLocalStorageKey, themeToSet)
-      document.documentElement.setAttribute('data-theme', themeToSet)
-    }
+    // Force light theme; ignore any request for 'dark' or reset-to-system.
+    const resolved = 'light'
+    setThemeState(resolved)
+    document.documentElement.setAttribute('data-theme', resolved)
   }, [])
 
   useEffect(() => {
-    document.documentElement.setAttribute('data-theme', theme ?? defaultTheme)
+    document.documentElement.setAttribute('data-theme', theme ?? 'light')
   }, [theme])
 
   return <ThemeContext value={{ setTheme, theme }}>{children}</ThemeContext>
