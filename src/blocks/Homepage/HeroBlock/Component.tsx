@@ -49,6 +49,11 @@ export const HeroBlock: React.FC<any> = async ({
   return (
     <>
       <section aria-labelledby="hero-h1" className="relative isolate overflow-hidden bg-[#cfe3f2]">
+        {process.env.NODE_ENV === 'development' && heroImages && (
+          <div className="absolute top-4 left-4 z-50 bg-join-orange text-join-ink px-3 py-2 text-xs font-bold rounded">
+            DEBUG heroImages: {heroImages.length} slides | sample image: {heroImages[0]?.image?.url || heroImages[0]?.image || 'NO URL'}
+          </div>
+        )}
         {heroImages && heroImages.length > 0 ? (
           <HeroSlider images={heroImages} mobileImage={mobileImage} imageAlt={imageAlt} />
         ) : (
