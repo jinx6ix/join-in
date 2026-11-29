@@ -46,6 +46,36 @@ export const HeroBlock: React.FC<any> = async ({
   const destinations = await getDestinationOptions()
   const s = search || {}
 
+  // Resolve slide images: heroImages[].image may arrive as a raw media id
+  // (unpopulated) depending on query depth, or as a populated media object.
+  // Guarantee a media object with a .url so CmsImage renders the real image
+  // instead of a fallback gradient.
+  const slides = Array.isArray(heroImages) ? heroImages : []
+  const rawIds = [...new Set(slides.map((s) => s?.image).filter((id): id is string => typeof id === 'string'))]
+  const mediaById: Record<string, any> = {}
+
+  if (rawIds.length) {
+    try {
+      const payload = await getPayloadServer()
+      const res = await payload.find({
+        collection: 'media',
+        where: { id: { in: rawIds } },
+        limit: rawIds.length,
+      })
+      for (const doc of res.docs) mediaById[String((doc as any).id)] = doc
+    } catch {}
+  }
+  const slideMedia = slides.map((s) => {
+    const img = s?.image
+    let media: any = null
+    if (typeof img === 'object' && img !== null) {
+      media = img // populated media object; CmsImage validates isMedia internally
+    } else if (typeof img === 'string') {
+      media = mediaById[img] || null // raw id resolved via batch query
+    }
+    return { media, alt: s?.alt || imageAlt || '' }
+  })
+
   return (
     <>
       <section aria-labelledby="hero-h1" className="relative isolate overflow-hidden bg-[#cfe3f2]">
@@ -55,7 +85,7 @@ export const HeroBlock: React.FC<any> = async ({
           </div>
         )}
         {heroImages && heroImages.length > 0 ? (
-          <HeroSlider images={heroImages} mobileImage={mobileImage} imageAlt={imageAlt} />
+          <HeroSlider images={slideMedia} mobileImage={mobileImage} imageAlt={imageAlt} />
         ) : (
           <>
             {mobileImage && (
@@ -69,7 +99,7 @@ export const HeroBlock: React.FC<any> = async ({
               className={`absolute inset-0 -z-20 h-full w-full object-cover object-[78%_45%] ${mobileImage ? 'hidden md:block' : ''}`} />
           </>
         )}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-white/90 via-white/60 to-white/5 md:via-white/30" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-white/30 via-white/15 to-white/5 md:via-white/10" />
 
         <div className="container relative mx-auto px-4 pb-28 pt-10 md:pb-32 md:pt-14">
           <div className="max-w-2xl">
@@ -182,7 +212,7 @@ export const HeroBlock: React.FC<any> = async ({
 
 /** Pure-CSS sliding hero slider (no JS dependency). Autoplays, pauses on hover. */
 const HeroSlider: React.FC<{
-  images: { image: any; alt?: string }[]
+  images: { media: any; alt?: string }[]
   mobileImage?: any
   imageAlt?: string
 }> = ({ images, mobileImage, imageAlt }) => {
@@ -208,7 +238,7 @@ const HeroSlider: React.FC<{
         {images.map((slide, i) => (
           <CmsImage
             key={i}
-            media={slide.image}
+            media={slide.media}
             alt={slide.alt || imageAlt || ''}
             sizes="100vw"
             className="min-w-full h-full object-cover object-center md:object-[78%_45%]"
