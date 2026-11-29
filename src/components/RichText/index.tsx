@@ -1,3 +1,6 @@
+'use client'
+
+import React from 'react'
 import { MediaBlock } from '@/blocks/MediaBlock/Component'
 import {
   DefaultNodeTypes,
@@ -61,21 +64,38 @@ type Props = {
   enableProse?: boolean
 } & React.HTMLAttributes<HTMLDivElement>
 
+/** Error boundary so malformed Lexical state (e.g. bad "heading" node from CMS admin)
+ * degrades gracefully instead of crashing the whole page. */
+class RichTextErrorBoundary extends React.Component<{ children: React.ReactNode }, { hasError: boolean }> {
+  state = { hasError: false }
+  static getDerivedStateFromError() {
+    return { hasError: true }
+  }
+  render() {
+    if (this.state.hasError) {
+      return <p className="text-sm text-join-mute">Content unavailable</p>
+    }
+    return this.props.children
+  }
+}
+
 export default function RichText(props: Props) {
   const { className, enableProse = true, enableGutter = true, ...rest } = props
   return (
-    <ConvertRichText
-      converters={jsxConverters}
-      className={cn(
-        'payload-richtext',
-        {
-          container: enableGutter,
-          'max-w-none': !enableGutter,
-          'mx-auto prose md:prose-md dark:prose-invert': enableProse,
-        },
-        className,
-      )}
-      {...rest}
-    />
+    <RichTextErrorBoundary>
+      <ConvertRichText
+        converters={jsxConverters}
+        className={cn(
+          'payload-richtext',
+          {
+            container: enableGutter,
+            'max-w-none': !enableGutter,
+            'mx-auto prose md:prose-md dark:prose-invert': enableProse,
+          },
+          className,
+        )}
+        {...rest}
+      />
+    </RichTextErrorBoundary>
   )
 }

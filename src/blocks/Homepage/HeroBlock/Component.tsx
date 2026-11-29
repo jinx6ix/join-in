@@ -32,6 +32,7 @@ export const HeroBlock: React.FC<any> = async ({
   backgroundImage,
   mobileImage,
   imageAlt,
+  heroImages,
   cta1Label,
   cta1Url,
   cta2Label,
@@ -48,16 +49,21 @@ export const HeroBlock: React.FC<any> = async ({
   return (
     <>
       <section aria-labelledby="hero-h1" className="relative isolate overflow-hidden bg-[#cfe3f2]">
-        {mobileImage && (
-          <CmsImage media={mobileImage} alt={imageAlt || ''} priority sizes="100vw" className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_50%] md:hidden" />
+        {heroImages && heroImages.length > 0 ? (
+          <HeroSlider images={heroImages} mobileImage={mobileImage} imageAlt={imageAlt} />
+        ) : (
+          <>
+            {mobileImage && (
+              <CmsImage media={mobileImage} alt={imageAlt || ''} priority sizes="100vw" className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_50%] md:hidden" />
+            )}
+            <CmsImage
+              media={backgroundImage}
+              alt={imageAlt || ''}
+              priority
+              sizes="100vw"
+              className={`absolute inset-0 -z-20 h-full w-full object-cover object-[78%_45%] ${mobileImage ? 'hidden md:block' : ''}`} />
+          </>
         )}
-        <CmsImage
-          media={backgroundImage}
-          alt={imageAlt || ''}
-          priority
-          sizes="100vw"
-          className={`absolute inset-0 -z-20 h-full w-full object-cover object-[78%_45%] ${mobileImage ? 'hidden md:block' : ''}`}
-        />
         <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-white/90 via-white/60 to-white/5 md:via-white/30" />
 
         <div className="container relative mx-auto px-4 pb-28 pt-10 md:pb-32 md:pt-14">
@@ -166,5 +172,57 @@ export const HeroBlock: React.FC<any> = async ({
         </form>
       </div>
     </>
+  )
+}
+
+/** Pure-CSS sliding hero slider (no JS dependency). Autoplays, pauses on hover. */
+const HeroSlider: React.FC<{
+  images: { image: any; alt?: string }[]
+  mobileImage?: any
+  imageAlt?: string
+}> = ({ images, mobileImage, imageAlt }) => {
+  const slideCount = images.length
+  return (
+    <div className="absolute inset-0 overflow-hidden">
+      {slideCount === 1 && mobileImage ? (
+        <CmsImage
+          media={mobileImage}
+          alt={imageAlt || images[0]?.alt || ''}
+          priority
+          sizes="100vw"
+          className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_50%] md:hidden"
+        />
+      ) : null}
+      <div
+        className="absolute inset-0 -z-20 h-full w-full flex transition-transform duration-700 ease-in-out animate-[heroSlide_var(--hs-duration)_ease-in-out_infinite_alternate]"
+        style={{
+          '--hs-total': slideCount,
+          '--hs-duration': `${Math.max(6, slideCount * 4)}s`,
+        } as any}
+      >
+        {images.map((slide, i) => (
+          <CmsImage
+            key={i}
+            media={slide.image}
+            alt={slide.alt || imageAlt || ''}
+            sizes="100vw"
+            className="min-w-full h-full object-cover object-center md:object-[78%_45%]"
+          />
+        ))}
+      </div>
+      {slideCount > 1 && (
+        <div className="absolute z-10 bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+          {images.map((_, i) => (
+            <button
+              key={i}
+              aria-label={`Slide ${i + 1}`}
+              className={`w-2 h-2 rounded-full transition-colors duration-300 ${
+                i === 0 ? 'bg-join-orange' : 'bg-white/60 hover:bg-white/80'
+              }`}
+            />
+          ))}
+        </div>
+      )}
+    </div>
   )
 }

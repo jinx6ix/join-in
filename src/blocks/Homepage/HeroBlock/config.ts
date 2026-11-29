@@ -14,6 +14,17 @@ export const HeroBlock: Block = {
     { name: 'backgroundImage', type: 'upload', relationTo: 'media', label: 'Hero photo (WebP/AVIF, 1920×800 or wider)' },
     { name: 'mobileImage', type: 'upload', relationTo: 'media', label: 'Mobile hero photo (optional)' },
     { name: 'imageAlt', type: 'text', label: 'Hero image alt text' },
+    {
+      name: 'heroImages',
+      type: 'array',
+      label: 'Hero slider images (slideshow; overrides single hero photo above)',
+      minRows: 1,
+      maxRows: 6,
+      fields: [
+        { name: 'image', type: 'upload', relationTo: 'media', label: 'Slide image', required: true },
+        { name: 'alt', type: 'text', label: 'Slide alt text' },
+      ],
+    },
     { name: 'cta1Label', type: 'text' },
     { name: 'cta1Url', type: 'text' },
     { name: 'cta2Label', type: 'text' },

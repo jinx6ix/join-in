@@ -279,3 +279,9 @@ html {
 html[data-theme='light'] {
   opacity: initial;
 }
+
+/* Hero slider autopilot: pans across slides then ping-pongs back */
+@keyframes heroSlide {
+  from { transform: translateX(0%); }
+  to { transform: translateX(calc(-100% * (var(--hs-total) - 1))); }
+}

@@ -885,6 +885,13 @@ export interface HeroBlock {
   backgroundImage?: (string | null) | Media;
   mobileImage?: (string | null) | Media;
   imageAlt?: string | null;
+  heroImages?:
+    | {
+        image: string | Media;
+        alt?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   cta1Label?: string | null;
   cta1Url?: string | null;
   cta2Label?: string | null;
@@ -2623,6 +2630,13 @@ export interface HeroBlockSelect<T extends boolean = true> {
   backgroundImage?: T;
   mobileImage?: T;
   imageAlt?: T;
+  heroImages?:
+    | T
+    | {
+        image?: T;
+        alt?: T;
+        id?: T;
+      };
   cta1Label?: T;
   cta1Url?: T;
   cta2Label?: T;

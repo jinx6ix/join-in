@@ -12,7 +12,7 @@ import { getCachedGlobal } from '@/utilities/getGlobals'
 
 export const revalidate = 300
 
-const load = async () => ((await getCachedGlobal('homepage', 2)()) || {}) as any
+const load = async () => ((await getCachedGlobal('homepage', 10)()) || {}) as any
 
 export async function generateMetadata(): Promise<Metadata> {
   const [site, hp] = await Promise.all([getSite(), load()])
