@@ -19,8 +19,8 @@
     "test": "pnpm run test:int && pnpm run test:e2e",
     "test:e2e": "cross-env NODE_OPTIONS=\"--no-deprecation --import=tsx/esm\" playwright test --config=playwright.config.ts",
     "test:int": "cross-env NODE_OPTIONS=--no-deprecation vitest run --config ./vitest.config.mts",
-    "seed:content": "cross-env NODE_OPTIONS=--no-deprecation tsx --tsconfig scripts/seed-content/tsconfig.json --env-file=.env scripts/seed-content/index.ts"  },
-    
+    "seed:content": "cross-env NODE_OPTIONS=--no-deprecation tsx --tsconfig scripts/seed-content/tsconfig.json --env-file=.env scripts/seed-content/index.ts"
+  },
   "dependencies": {
     "@payloadcms/admin-bar": "3.94.1",
     "@payloadcms/db-mongodb": "3.94.1",
@@ -32,6 +32,7 @@
     "@payloadcms/plugin-search": "3.94.1",
     "@payloadcms/plugin-seo": "3.94.1",
     "@payloadcms/richtext-lexical": "3.94.1",
+    "@payloadcms/storage-s3": "^3.94.2",
     "@payloadcms/ui": "3.94.1",
     "@radix-ui/react-checkbox": "^1.0.4",
     "@radix-ui/react-label": "^2.0.2",
