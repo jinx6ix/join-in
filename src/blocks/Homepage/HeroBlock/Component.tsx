@@ -68,12 +68,15 @@ export const HeroBlock: React.FC<any> = async ({
         collection: 'media',
         where: { id: { in: [...allIds] } },
         limit: allIds.size,
-        // Media read is `anyone`, but overrideAccess guarantees URL resolution
-        // for every visitor regardless of auth state.
         overrideAccess: true,
       })
       for (const doc of res.docs) mediaById[String((doc as any).id)] = doc
-    } catch {}
+    } catch (err) {
+      // Don't swallow silently: log so we can diagnose intermittent media failures.
+      // Rendering continues with whatever media resolved; unresolved slides fall
+      // back to CmsImage's gradient placeholder.
+      console.error('[HeroBlock] media batch query failed:', err)
+    }
   }
 
   const slideMedia = slides.map((s) => {
