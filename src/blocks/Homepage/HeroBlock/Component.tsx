@@ -47,29 +47,41 @@ export const HeroBlock: React.FC<any> = async ({
   const s = search || {}
 
   // Resolve slide images: heroImages[].image may arrive as a raw media id
-  // (unpopulated) depending on query depth, or as a populated media object.
-  // Guarantee a media object with a .url so CmsImage renders the real image
-  // instead of a fallback gradient.
+  // (unpopulated) depending on query depth, or as a populated media object
+  // (possibly without a .url). Guarantee a media object with a .url so
+  // CmsImage renders the real image instead of a fallback gradient.
   const slides = Array.isArray(heroImages) ? heroImages : []
-  const rawIds = [...new Set(slides.map((s) => s?.image).filter((id): id is string => typeof id === 'string'))]
-  const mediaById: Record<string, any> = {}
 
-  if (rawIds.length) {
+  // Collect every media reference: raw string ids AND ids from populated objects.
+  const allIds = new Set<string>()
+  slides.forEach((s) => {
+    const img = s?.image
+    if (typeof img === 'string') allIds.add(img)
+    else if (img && typeof img === 'object' && img.id) allIds.add(String(img.id))
+  })
+
+  const mediaById: Record<string, any> = {}
+  if (allIds.size) {
     try {
       const payload = await getPayloadServer()
       const res = await payload.find({
         collection: 'media',
-        where: { id: { in: rawIds } },
-        limit: rawIds.length,
+        where: { id: { in: [...allIds] } },
+        limit: allIds.size,
+        // Media read is `anyone`, but overrideAccess guarantees URL resolution
+        // for every visitor regardless of auth state.
+        overrideAccess: true,
       })
       for (const doc of res.docs) mediaById[String((doc as any).id)] = doc
     } catch {}
   }
+
   const slideMedia = slides.map((s) => {
     const img = s?.image
     let media: any = null
     if (typeof img === 'object' && img !== null) {
-      media = img // populated media object; CmsImage validates isMedia internally
+      media = img?.url ? img : null // populated object with a real url
+      if (!media && img.id) media = mediaById[String(img.id)] || null // object missing url → resolve by id
     } else if (typeof img === 'string') {
       media = mediaById[img] || null // raw id resolved via batch query
     }
@@ -232,8 +244,8 @@ const HeroSlider: React.FC<{
         className="absolute inset-0 -z-20 h-full w-full flex transition-transform duration-700 linear animate-[heroSlide_var(--hs-duration)_linear_infinite]"
         style={{
           '--hs-total': slideCount,
-          // Each slide holds for ~3s; total cycle = slideCount * 3s.
-          '--hs-duration': `${slideCount * 3}s`,
+          // Each slide holds for ~5s; total cycle = slideCount * 5s.
+          '--hs-duration': `${slideCount * 5}s`,
         } as any}
       >
         {images.map((slide, i) => (

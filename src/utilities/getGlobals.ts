@@ -12,6 +12,10 @@ async function getGlobal<T extends Global>(slug: T, depth = 0): Promise<DataFrom
   const global = await payload.findGlobal({
     slug,
     depth,
+    // Homepage global declares read: () => true, so bypassing access is safe
+    // and ensures media relations inside blocks resolve for all visitors,
+    // not just authenticated users.
+    overrideAccess: true,
   })
 
   return global
