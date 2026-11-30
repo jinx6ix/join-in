@@ -229,10 +229,11 @@ const HeroSlider: React.FC<{
         />
       ) : null}
       <div
-        className="absolute inset-0 -z-20 h-full w-full flex transition-transform duration-700 ease-in-out animate-[heroSlide_var(--hs-duration)_ease-in-out_infinite_alternate]"
+        className="absolute inset-0 -z-20 h-full w-full flex transition-transform duration-700 linear animate-[heroSlide_var(--hs-duration)_linear_infinite]"
         style={{
           '--hs-total': slideCount,
-          '--hs-duration': `${Math.max(6, slideCount * 4)}s`,
+          // Each slide holds for ~3s; total cycle = slideCount * 3s.
+          '--hs-duration': `${slideCount * 3}s`,
         } as any}
       >
         {images.map((slide, i) => (
