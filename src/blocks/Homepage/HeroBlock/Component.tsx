@@ -111,7 +111,7 @@ export const HeroBlock: React.FC<any> = async ({
               className={`absolute inset-0 -z-20 h-full w-full object-cover object-[78%_45%] ${mobileImage ? 'hidden md:block' : ''}`} />
           </>
         )}
-        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-white/30 via-white/15 to-white/5 md:via-white/10" />
+        <div aria-hidden="true" className="absolute inset-0 -z-10 bg-gradient-to-r from-white/10 via-white/5 to-white/2 md:via-white/2" />
 
         <div className="container relative mx-auto px-4 pb-28 pt-10 md:pb-32 md:pt-14">
           <div className="max-w-2xl">
@@ -122,7 +122,7 @@ export const HeroBlock: React.FC<any> = async ({
               {headline}
               {headlineHighlight && <span className="mt-1 block text-[#C95F00]">{headlineHighlight}</span>}
             </h1>
-            <p id="page-answer" data-speakable className="mt-5 max-w-xl text-lg font-medium leading-relaxed text-join-ink">
+            <p id="page-answer" data-speakable className="mt-5 max-w-xl text-lg font-semibold leading-relaxed text-join-ink">
               {supportingText}
             </p>
 
@@ -229,6 +229,24 @@ const HeroSlider: React.FC<{
   imageAlt?: string
 }> = ({ images, mobileImage, imageAlt }) => {
   const slideCount = images.length
+
+  // Generate hold-then-transition keyframes: each slide holds ~85% of its slot
+  // (~5s when duration = slideCount * 5s), then transitions to the next slide
+  // over the remaining ~15% (~0.75s). Last keyframe snaps back to slide 1.
+  const slot = 100 / slideCount
+  const holdRatio = 0.85
+  const keyframeParts: string[] = []
+  for (let i = 0; i < slideCount; i++) {
+    const start = i * slot
+    const holdEnd = start + slot * holdRatio
+    const end = start + slot
+    keyframeParts.push(`${start.toFixed(4)}% { transform: translateX(${-100 * i}%); }`)
+    keyframeParts.push(`${holdEnd.toFixed(4)}% { transform: translateX(${-100 * i}%); }`)
+    keyframeParts.push(`${end.toFixed(4)}% { transform: translateX(${-100 * (i + 1)}%); }`)
+  }
+  keyframeParts.push(`100% { transform: translateX(0%); }`)
+  const holdKeyframes = `@keyframes heroSlideHold { ${keyframeParts.join(' ')} }`
+
   return (
     <div className="absolute inset-0 overflow-hidden">
       {slideCount === 1 && mobileImage ? (
@@ -240,11 +258,12 @@ const HeroSlider: React.FC<{
           className="absolute inset-0 -z-20 h-full w-full object-cover object-[75%_50%] md:hidden"
         />
       ) : null}
+      <style dangerouslySetInnerHTML={{ __html: holdKeyframes }} />
       <div
-        className="absolute inset-0 -z-20 h-full w-full flex transition-transform duration-700 linear animate-[heroSlide_var(--hs-duration)_linear_infinite]"
+        className="absolute inset-0 -z-20 h-full w-full flex transition-transform duration-700 linear animate-[heroSlideHold_var(--hs-duration)_linear_infinite]"
         style={{
           '--hs-total': slideCount,
-          // Each slide holds for ~5s; total cycle = slideCount * 5s.
+          // Each slide holds ~5s; total cycle = slideCount * 5s.
           '--hs-duration': `${slideCount * 5}s`,
         } as any}
       >

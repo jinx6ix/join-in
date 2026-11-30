@@ -16,7 +16,8 @@ const load = async () => ((await getCachedGlobal('homepage', 10)()) || {}) as an
 
 export async function generateMetadata(): Promise<Metadata> {
   const [site, hp] = await Promise.all([getSite(), load()])
-  const img = hp.seo?.ogImage && typeof hp.seo.ogImage === 'object' ? hp.seo.ogImage : null
+  const ogImg = hp.seo?.ogImage
+  const img = ogImg && typeof ogImg === 'object' ? ogImg : null
   return buildMetadata(site, {
     title: hp.seo?.title || site.name,
     description: hp.seo?.description || site.description,
