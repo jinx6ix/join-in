@@ -20,7 +20,7 @@ export const RichContentBlock: React.FC<any> = ({ anchorId, heading, headingLeve
               {lead}
             </p>
           )}
-          <div className="mt-4 text-base leading-relaxed text-join-mute">
+          <div className="mt-4 text-base leading-relaxed text-join-ink">
             <RichText data={body} enableGutter={false} enableProse />
           </div>
         </div>
