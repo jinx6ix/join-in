@@ -1,12 +1,8 @@
 import { NextResponse } from 'next/server'
 
-import { holdSeats, releaseHold } from '@/lib/booking/inventory'
-import { createPendingPayment, releaseExpiredHolds } from '@/lib/booking/payments'
 import { budgetUnitPrice, calculatePrice } from '@/lib/booking/pricing'
 import { generateBookingReference } from '@/lib/booking/reference'
-import { sendBookingReceived } from '@/lib/notifications/booking-emails'
-import { mpesaStkPush } from '@/lib/payments/mpesa'
-import { createCheckoutSession, stripeEnabled } from '@/lib/payments/stripe'
+import { sendBookingEnquiry } from '@/lib/notifications/booking-emails'
 import { getSite } from '@/lib/site'
 import { BOOK_PATH, COLLECTION, seatsLeft, type TourKind } from '@/lib/tour-data'
 import { getPayloadServer } from '@/utilities/payloadServer'
@@ -53,11 +49,8 @@ export async function POST(req: Request) {
   const name = String(b.customer?.name || '').trim()
   const email = String(b.customer?.email || '').trim().toLowerCase()
   const phone = String(b.customer?.phone || '').trim()
-  const method = ['card', 'mpesa', 'invoice'].includes(b.paymentMethod) ? (b.paymentMethod as 'card' | 'mpesa' | 'invoice') : null
   if (!kind || !b.slug || adults === null || children === null) return bad('Please check the number of travellers.')
   if (name.length < 2 || !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) || phone.replace(/\D/g, '').length < 7) return bad('Please enter your name, a valid email and a phone number.')
-  if (!method) return bad('Please choose a payment method.')
-  if (b.acceptTerms !== true) return bad('Please accept the payment terms to continue.')
   const travellers = adults + children
 
   const [site, payload] = await Promise.all([getSite(), getPayloadServer()])
@@ -77,13 +70,10 @@ export async function POST(req: Request) {
   let adultUnit: number
   if (kind === 'join-in') {
     if (!b.departureId) return bad('Please choose a departure date.')
-    await releaseExpiredHolds(String(b.departureId))
     const dep: any = await payload.findByID({ collection: 'departures', id: String(b.departureId), depth: 0, overrideAccess: true }).catch(() => null)
     const depTour = dep && (typeof dep.joinInTour === 'object' ? dep.joinInTour?.id : dep.joinInTour)
     if (!dep || depTour !== tour.id) return bad('That departure is not available for this tour.')
-    if (!['open', 'filling-fast', 'confirmed'].includes(dep.departureStatus) || new Date(dep.departureDate) < new Date()) return bad('That departure is closed. Please choose another date.')
-    if (dep.bookingDeadline && new Date(dep.bookingDeadline) < new Date()) return bad('Booking for that departure has closed.')
-    if (seatsLeft(dep) < travellers) return bad(`Only ${seatsLeft(dep)} seats are left on that date.`)
+    if (new Date(dep.departureDate) < new Date()) return bad('That departure date has passed.')
     departureId = dep.id
     travelDate = dep.departureDate
     adultUnit = dep.priceOverride ?? tour.startingPrice
@@ -111,7 +101,7 @@ export async function POST(req: Request) {
   })
   const currency = tour.currency || site.currency
 
-  // ---- Customer + seat hold -------------------------------------------------------------------
+  // ---- Customer + enquiry booking -------------------------------------------------------------
   const [first, ...rest] = name.split(/\s+/)
   const existing = await payload.find({ collection: 'customers', where: { email: { equals: email } }, limit: 1, depth: 0, overrideAccess: true })
   const customer: any = existing.docs[0]
@@ -119,63 +109,52 @@ export async function POST(req: Request) {
     : await payload.create({ collection: 'customers', overrideAccess: true, data: { firstName: first, lastName: rest.join(' ') || first, email, phone, country: b.customer?.country || undefined } as any })
 
   const reference = generateBookingReference()
-  const hold = await holdSeats({ departureId, travellerCount: travellers, bookingReference: reference, customerId: customer.id, tourId: tour.id, bookingType: kind, holdMinutes: 35 })
-  if (!hold.success) return bad(hold.error || 'Those seats were just taken. Please choose another date.', 409)
-  const bookingId = hold.bookingReference as string // holdSeats returns the booking document id
-
   const extras = Array.isArray(b.extras) ? b.extras.map(String).slice(0, 12) : []
   const notes = [b.notes && String(b.notes).slice(0, 1000), extras.length && `Extras requested: ${extras.join(', ')}`, b.singleRoom && 'Single room requested', b.accessibility && `Accessibility needs: ${String(b.accessibility).slice(0, 300)}`].filter(Boolean).join('\n')
-  await payload.update({
+  await payload.create({
     collection: 'bookings',
-    id: bookingId,
     overrideAccess: true,
     data: {
+      bookingReference: reference,
+      bookingType: kind,
+      tour: {
+        relationTo: kind === 'join-in' ? 'join-in-tours' : 'budget-tours',
+        value: tour.id,
+      },
+      departure: departureId,
+      customer: customer.id,
+      travellerCount: travellers,
+      bookingStatus: 'Pending',
+      paymentStatus: 'unpaid',
       totalPrice: price.total,
       depositDue: price.deposit,
       currency,
-      bookingStatus: 'Awaiting Payment',
       bookingDate: new Date().toISOString(),
       specialRequests: notes || undefined,
       travellerInformation: [{ firstName: first, lastName: rest.join(' ') || first, email }],
-    } as any,
+    },
   })
 
   const origin = site.url
   const confirmUrl = `${origin}/booking/confirmation/${reference}`
-  const fail = async (msg: string, status = 502) => {
-    await releaseHold({ bookingId, departureId, travellerCount: travellers })
-    return bad(msg, status)
-  }
 
-  // ---- Payment ---------------------------------------------------------------------------------
-  const mail = () =>
-    sendBookingReceived({ reference, tourTitle: tour.title, kind, customerName: name, customerEmail: email, customerPhone: phone, date: travelDate.slice(0, 10), travellers, currency, total: price.total, deposit: price.deposit, balance: price.balance, method: method === 'card' ? 'Card (online)' : method === 'mpesa' ? 'M-Pesa' : 'Payment link on request', notes }).catch(() => undefined)
+  // ---- Send enquiry email (to customer + info@jaetravel.co.ke) -------------------------------
+  await sendBookingEnquiry({
+    reference,
+    tourTitle: tour.title,
+    kind,
+    customerName: name,
+    customerEmail: email,
+    customerPhone: phone,
+    date: travelDate.slice(0, 10),
+    travellers,
+    currency,
+    total: price.total,
+    deposit: price.deposit,
+    balance: price.balance,
+    method: 'enquiry',
+    notes,
+  }).catch(() => undefined)
 
-  if (method === 'card') {
-    if (!stripeEnabled()) return fail('Card payments are not available right now. Please choose another method or call us.', 503)
-    const s = await createCheckoutSession({ bookingId, reference, email, amount: price.deposit, currency, productName: `${tour.title}: ${site.depositPercent}% deposit (${reference})`, successUrl: `${confirmUrl}?paid=1`, cancelUrl: `${origin}${BOOK_PATH[kind]}/${tour.slug}?cancelled=1` })
-    if (!s.success || !s.url || !s.sessionId) return fail(s.error || 'Card checkout could not start.')
-    await createPendingPayment({ bookingId, provider: 'card', transactionId: s.sessionId, amount: price.deposit, currency })
-    await mail()
-    return NextResponse.json({ ok: true, reference, redirectUrl: s.url })
-  }
-
-  if (method === 'mpesa') {
-    const msisdn = kesPhone(String(b.mpesaPhone || phone))
-    if (!msisdn) return fail('Enter a valid Kenyan M-Pesa number, for example 0712 345 678.', 400)
-    let amountKes = price.deposit
-    if (currency !== 'KES') {
-      const rate = Number(process.env.MPESA_FX_RATE)
-      if (!rate) return fail('M-Pesa is not available for this tour right now. Please pay by card.', 503)
-      amountKes = price.deposit * rate
-    }
-    const stk = await mpesaStkPush({ phone: msisdn, amount: Math.ceil(amountKes), accountReference: reference, transactionDesc: `${tour.title} deposit`.slice(0, 20) })
-    if (!stk.success || !stk.checkoutRequestId) return fail(stk.error || 'M-Pesa request failed.')
-    await createPendingPayment({ bookingId, provider: 'mpesa', transactionId: stk.checkoutRequestId, amount: price.deposit, currency })
-    await mail()
-    return NextResponse.json({ ok: true, reference, message: stk.customerMessage || 'Check your phone and enter your M-Pesa PIN to pay the deposit.', redirectUrl: `${confirmUrl}?paid=pending` })
-  }
-
-  await mail()
-  return NextResponse.json({ ok: true, reference, message: 'Booking received. We will email your payment link shortly.', redirectUrl: confirmUrl })
+  return NextResponse.json({ ok: true, reference, message: 'Enquiry received. We will confirm your booking shortly.', redirectUrl: confirmUrl })
 }

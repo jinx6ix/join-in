@@ -122,15 +122,12 @@ export async function TourDetailPage({ kind, slug }: { kind: TourKind; slug: str
           <p className="mt-2 text-sm text-join-mute">From</p>
           <p className="font-heading text-4xl font-extrabold text-join-ink">{money(card.price, card.currency)}<span className="text-base font-medium text-join-mute"> per person</span></p>
           <p className="mt-3 rounded-lg bg-join-soft p-3 text-sm text-join-ink">Pay only <strong>{pct}% ({money(deposit, card.currency)})</strong> online or by card to confirm. Pay the balance on arrival.</p>
+
           <form action={book} method="get" aria-label={`Check dates and book ${doc.title}`} {...({ toolname: 'startBooking', tooldescription: `Start a booking for ${doc.title}. Choose a departure or date, then continue to the booking page.` } as Record<string, string>)} className="mt-4 grid gap-3">
             {kind === 'join-in' ? (
-              open.length > 0 && (
-                <label className="text-sm font-semibold text-join-ink">Departure date
-                  <select name="departure" className="mt-1 block w-full rounded-lg border border-join-line bg-white px-3 py-2 text-sm font-normal" {...({ toolparamdescription: 'Departure id to book' } as Record<string, string>)}>
-                    {open.map((d) => <option key={d.id} value={d.id}>{formatDate(d.departureDate)} ({seatsLeft(d)} seats)</option>)}
-                  </select>
-                </label>
-              )
+              <label className="text-sm font-semibold text-join-ink">Choose departure date
+                <input type="date" name="date" min={new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)} className="mt-1 block w-full rounded-lg border border-join-line bg-white px-3 py-2 text-sm font-normal" />
+              </label>
             ) : (
               <label className="text-sm font-semibold text-join-ink">Travel date
                 <input type="date" name="date" min={new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)} className="mt-1 block w-full rounded-lg border border-join-line bg-white px-3 py-2 text-sm font-normal" {...({ toolparamdescription: 'Preferred start date, YYYY-MM-DD' } as Record<string, string>)} />
@@ -198,19 +195,21 @@ export async function TourDetailPage({ kind, slug }: { kind: TourKind; slug: str
 
         {kind === 'join-in' ? (
           <section aria-labelledby="departures">
-            <H2 id="departures">Upcoming group departures</H2>
+            <H2 id="departures">Upcoming departures for {doc.title}</H2>
             {departures.length ? (
               <div className="mt-4 overflow-x-auto rounded-2xl border border-join-line bg-white" tabIndex={0} role="region" aria-label="Departure dates">
-                <table className="w-full min-w-[560px] border-collapse text-left text-sm">
+                <table className="w-full min-w-[640px] border-collapse text-left text-sm">
                   <caption className="sr-only">Upcoming departures for {doc.title}</caption>
-                  <thead><tr className="bg-join-soft"><th scope="col" className="px-4 py-3">Departs</th><th scope="col" className="px-4 py-3">Returns</th><th scope="col" className="px-4 py-3">Seats left</th><th scope="col" className="px-4 py-3">Price</th><th scope="col" className="px-4 py-3"><span className="sr-only">Book</span></th></tr></thead>
+                  <thead><tr className="bg-join-soft"><th scope="col" className="px-4 py-3">Departs</th><th scope="col" className="px-4 py-3">Returns</th><th scope="col" className="px-4 py-3">Total seats</th><th scope="col" className="px-4 py-3">Seats left</th><th scope="col" className="px-4 py-3">Price remain</th><th scope="col" className="px-4 py-3"><span className="sr-only">Book</span></th></tr></thead>
                   <tbody>
                     {departures.map((d) => {
                       const left = seatsLeft(d)
+                      const cap = d.capacity || 0
                       return (
                         <tr key={d.id} className="border-t border-join-line">
-                          <th scope="row" className="px-4 py-3 font-semibold"><time dateTime={String(d.departureDate).slice(0, 10)}>{formatDate(d.departureDate)}</time></th>
+                          <th scope="row" className="px-4 py-3 font-semibold"><time dateTime={String(d.departureDate).slice(0, 10)}>{formatDate(d.departureDate)}</time>{d.departureStatus === 'confirmed' ? <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-green-100 px-2 py-0.5 text-xs font-bold text-green-700">Confirmed</span> : null}</th>
                           <td className="px-4 py-3">{d.returnDate ? <time dateTime={String(d.returnDate).slice(0, 10)}>{formatDate(d.returnDate)}</time> : '—'}</td>
+                          <td className="px-4 py-3">{cap}</td>
                           <td className="px-4 py-3">{left > 0 ? left : 'Fully booked'}</td>
                           <td className="px-4 py-3">{money(d.priceOverride ?? card.price, card.currency)}</td>
                           <td className="px-4 py-3">{left > 0 ? <Link className="font-semibold text-join-orange-dark underline" href={`${book}?departure=${d.id}`}>Book this date</Link> : null}</td>

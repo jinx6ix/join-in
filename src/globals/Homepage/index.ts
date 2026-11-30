@@ -19,11 +19,15 @@ import {
   RichContentBlock,
 } from '@/blocks/Homepage'
 import { seoExtras } from '@/fields/seo'
+import { revalidateHomepage } from './hooks/revalidateHomepage'
 
 export const Homepage: GlobalConfig = {
   slug: 'homepage',
   access: {
     read: () => true,
+  },
+  hooks: {
+    afterChange: [revalidateHomepage],
   },
   fields: [
     {

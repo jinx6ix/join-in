@@ -27,6 +27,11 @@ export default async function Page({ params, searchParams }: Args) {
   const n = normalizeTour('join-in', doc)
   const path = `${BOOK_PATH['join-in']}/${slug}`
   const crumbs = [{ name: 'Home', url: '/' }, { name: doc.title, url: `${BASE_PATH['join-in']}/${slug}` }, { name: 'Book', url: path }]
+
+  // Determine booking origin: calendar (date picked on card) vs table (departure id clicked)
+  const fromCalendar = Boolean(sp.date && !sp.departure)
+  const calendarDate = sp.date || ''
+
   const mpesa = Boolean((process.env.MPESA_SHORTCODE && process.env.MPESA_PASSKEY) && (card.currency === 'KES' || process.env.MPESA_FX_RATE))
   return (
     <>
@@ -34,7 +39,7 @@ export default async function Page({ params, searchParams }: Args) {
       <Breadcrumbs items={crumbs} />
       <div className="container mx-auto px-4 pb-12 pt-6">
         <h1 className="font-heading text-3xl font-extrabold text-join-ink sm:text-4xl">Book the {doc.title}</h1>
-        <p id="page-answer" className="mt-2 max-w-3xl text-lg text-join-mute">Pick a group departure, add your travellers and pay your deposit. The balance is paid on arrival.</p>
+        <p id="page-answer" className="mt-2 max-w-3xl text-lg text-join-mute">{fromCalendar ? `You chose ${calendarDate}. Add your travellers and send your enquiry. We will confirm availability and departure dates shortly.` : 'Pick a group departure, add your travellers and send your enquiry. We will confirm availability shortly.'}</p>
         <div className="mt-6">
           <BookingForm
             kind="join-in"
@@ -52,7 +57,8 @@ export default async function Page({ params, searchParams }: Args) {
             extras={n.extras}
             methods={{ card: stripeEnabled(), mpesa }}
             preselectedDeparture={sp.departure}
-            preselectedDate={sp.date}
+            preselectedDate={calendarDate}
+            fromCalendar={fromCalendar}
             minDate={new Date(Date.now() + 3 * 864e5).toISOString().slice(0, 10)}
             phone={site.phone}
             email={site.email}

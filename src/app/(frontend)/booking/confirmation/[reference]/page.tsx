@@ -131,7 +131,7 @@ export default async function ConfirmationPage({
             <div className="space-y-3">
               <p className="text-brand-green/90 font-semibold">
                 Your safari booking is confirmed. A confirmation email with your voucher and itinerary
-                has been sent.
+                has been sent to {booking.customerEmail || booking.customer?.email}.
               </p>
               <Link
                 href="/account/bookings"
@@ -143,13 +143,14 @@ export default async function ConfirmationPage({
           ) : (
             <div className="space-y-3">
               <p className="text-brand-muted">
-                Your booking is being processed. Complete payment to confirm your seats.
+                Your booking enquiry has been received. We will review availability and confirm your
+                departure date shortly. You will pay the deposit and balance on arrival once confirmed.
               </p>
               <Link
                 href="/"
                 className="inline-block bg-brand-orange text-white px-6 py-3 rounded-lg font-semibold hover:bg-brand-orange-dark transition-colors"
               >
-                Make Payment
+                Return to homepage
               </Link>
             </div>
           )}
