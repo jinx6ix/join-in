@@ -4,7 +4,6 @@ import { cn } from '@/utilities/ui'
 
 type SizeEntry = { url?: string | null; width?: number | null; height?: number | null }
 export interface MediaDoc {
-  filename?: string | null
   url?: string | null
   alt?: string | null
   width?: number | null
@@ -40,20 +39,40 @@ interface Props {
 }
 
 /**
- * Plain <img> with a real .webp/.avif src, srcset, explicit dimensions, lazy loading and alt text.
+ * Converts a media URL from the S3/R2 storage adapter into a path for the
+ * /api/media-proxy route. The S3 adapter generates URLs like
+ *   https://<r2-endpoint>/<bucket>/<key>
+ * so we strip the endpoint+bucket prefix and return just the <key>.
+ */
+function r2KeyFromUrl(url: string): string | null {
+  try {
+    const u = new URL(url)
+    const parts = u.pathname.split('/').filter(Boolean)
+    if (parts.length < 2) return null // need at least /<bucket>/<key>
+    return parts.slice(1).join('/')
+  } catch {
+    return null
+  }
+}
+
+/**
+ * Plain  with a real .webp/.avif src, srcset, explicit dimensions, lazy loading and alt text.
  * When an editor has not uploaded an image yet it renders a neutral brand gradient, never a broken image.
+ *
+ * Images are served through the /api/media-proxy route so that the Next.js
+ * server (which holds the R2 credentials) fetches from the private bucket and
+ * streams it to the browser. Direct browser access to R2 endpoints is
+ * unreliable because R2 buckets are private by default — this is what causes
+ * images to vanish after revalidation/redeploy.
  */
 export function CmsImage({ media, alt, sizes = '100vw', priority, className, fallbackClassName, width, height }: Props) {
   if (!isMedia(media) || !media.url) {
     return <div aria-hidden="true" className={cn('bg-gradient-to-br from-join-soft to-brand-orange-soft', fallbackClassName || className)} />
   }
 
-  // Serve media through Next.js / Payload's /api/media/file/<filename> proxy rather than
-  // linking straight to the R2/S3 endpoint. The Next.js server holds the storage
-  // credentials and can fetch from a private bucket, so browsers never need direct
-  // (and potentially unsigned / private-bucket-blocked) access to R2.
-  // Falls back to media.url when no filename is available (e.g. a raw URL string).
-  const src = media.filename ? `/api/media/file/${String(media.filename)}` : media.url
+  // Serve via Next.js proxy instead of a direct R2 URL.
+  const proxyKey = r2KeyFromUrl(media.url)
+  const src = proxyKey ? `/api/media-proxy/${proxyKey}` : media.url
   const w = width || media.width || 1200
   const h = height || media.height || 800
   return (

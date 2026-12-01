@@ -22,6 +22,7 @@
     "seed:content": "cross-env NODE_OPTIONS=--no-deprecation tsx --tsconfig scripts/seed-content/tsconfig.json --env-file=.env scripts/seed-content/index.ts"
   },
   "dependencies": {
+    "@aws-sdk/client-s3": "3.1179.0",
     "@payloadcms/admin-bar": "3.94.1",
     "@payloadcms/db-mongodb": "3.94.1",
     "@payloadcms/live-preview-react": "3.94.1",
