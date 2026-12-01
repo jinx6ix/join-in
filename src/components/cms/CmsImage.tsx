@@ -4,6 +4,7 @@ import { cn } from '@/utilities/ui'
 
 type SizeEntry = { url?: string | null; width?: number | null; height?: number | null }
 export interface MediaDoc {
+  filename?: string | null
   url?: string | null
   alt?: string | null
   width?: number | null
@@ -46,11 +47,18 @@ export function CmsImage({ media, alt, sizes = '100vw', priority, className, fal
   if (!isMedia(media) || !media.url) {
     return <div aria-hidden="true" className={cn('bg-gradient-to-br from-join-soft to-brand-orange-soft', fallbackClassName || className)} />
   }
+
+  // Serve media through Next.js / Payload's /api/media/file/<filename> proxy rather than
+  // linking straight to the R2/S3 endpoint. The Next.js server holds the storage
+  // credentials and can fetch from a private bucket, so browsers never need direct
+  // (and potentially unsigned / private-bucket-blocked) access to R2.
+  // Falls back to media.url when no filename is available (e.g. a raw URL string).
+  const src = media.filename ? `/api/media/file/${String(media.filename)}` : media.url
   const w = width || media.width || 1200
   const h = height || media.height || 800
   return (
     <img
-      src={media.url}
+      src={src}
       srcSet={buildSrcSet(media)}
       sizes={sizes}
       alt={alt ?? media.alt ?? ''}
